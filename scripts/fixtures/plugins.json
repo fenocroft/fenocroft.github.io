@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "plugins": [
+    {
+      "id": "github",
+      "name": "GitHub fixture",
+      "tier": "official",
+      "repo_slug": "fenocroft/feno-mcp-github",
+      "description": "Official plugin with release packages.",
+      "categories": ["git-forge"],
+      "capabilities": {"roles": ["tools"]},
+      "distribution": {"apt_package": "feno-mcp-github", "rpm_package": "feno-mcp-github"}
+    },
+    {
+      "id": "pending",
+      "name": "Pending fixture",
+      "tier": "official",
+      "repo_slug": "fenocroft/feno-mcp-pending",
+      "description": "Official plugin awaiting a first release."
+    },
+    {
+      "id": "verified",
+      "name": "Verified fixture",
+      "tier": "verified",
+      "description": "A third-party plugin."
+    },
+    {
+      "id": "community",
+      "name": "Community fixture",
+      "tier": "community",
+      "description": "A community plugin."
+    }
+  ]
+}
