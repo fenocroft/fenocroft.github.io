@@ -68,11 +68,15 @@ repository variable `FENO_REQUIRE_CATALOG=true` to fail on a 404. Dispatches wit
 2. Keep the repository Actions variable `FENO_PAGES_DEPLOY_ENABLED` unset while
    running **Website and signed package repositories** on `main`. The verify job
    runs with fixture packages and a temporary key. The deployment job is skipped.
-3. In the new repo's protected `github-pages` environment, allow `main` and
-   install the **existing** distribution signing subkey. Set repository variable
-   `FENO_GPG_KEY_ID` to its full fingerprint, environment secret `FENO_GPG_PRIVATE_KEY` to the
-   armored secret-subkey export with the primary secret key removed, and secret
-   `FENO_GPG_PASSPHRASE` to its passphrase if one is used. Keep the old repo's
+3. In the new repo's protected `github-pages` environment, allow `main`.
+   Configure organization Actions secrets and variables with selected-repository
+   access limited to `fenocroft.github.io`. Set variable `FENO_GPG_KEY_ID` to the
+   existing signing subkey's full fingerprint, secret `FENO_GPG_PRIVATE_KEY` to
+   the armored secret-subkey export with the primary secret key removed, and
+   secret `FENO_GPG_PASSPHRASE` to its passphrase if one is used. Repository
+   and environment settings of the same name override organization values.
+   Only the deploy job references these secrets; organization access is scoped
+   to the repository, not the environment. Keep the old repo's
    configuration intact through verification and rollback. The live APT and RPM
    metadata both verified with `641856EF76EE0C528E7F0EFC9CF93C1F78C73014`
    during WP-14 preparation.
