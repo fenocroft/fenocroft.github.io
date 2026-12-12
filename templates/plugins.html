@@ -24,7 +24,7 @@
       <h2>{{ plugin.name }}</h2>
       <p><strong>{{ plugin.tier | capitalize }}</strong>{% if plugin.distribution and plugin.distribution.pending_first_release %} · Pending release{% elif plugin.version %} · {{ plugin.version }}{% endif %} · {{ plugin.id }}</p>
       <p>{{ plugin.description }}</p>
-      {% if plugin.distribution and plugin.distribution.kind == "native_binary" %}
+      {% if plugin.distribution.kind | default(value="") == "native_binary" %}
       <p>Run as: native binary{% if plugin.distribution.oci_image or plugin.distribution.oci_repository %} or <a href="https://github.com/fenocroft/feno-plugins#native-and-container-delivery">OCI container</a>{% endif %}</p>
       {% endif %}
       {% if plugin.categories %}<p>Categories: {{ plugin.categories | join(sep=", ") }}</p>{% endif %}
