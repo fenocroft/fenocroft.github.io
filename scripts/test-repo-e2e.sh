@@ -4,7 +4,7 @@ export LC_ALL=C
 root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 
 prepare_fixtures() {
-    local work=$1 primary arch asset epoch name version fixture_key
+    local work=$1 primary arch asset epoch name version deb_version fixture_key
     local -a versions
     local passphrase='test-only passphrase'
     mkdir -m 0700 "$work/primary" "$work/subkeys"
@@ -34,12 +34,16 @@ prepare_fixtures() {
             versions+=(0.1.1)
         fi
         for version in "${versions[@]}"; do
+            deb_version=$version
+            if [[ $name == feno && $version == 0.1.0 ]]; then
+                deb_version+=-1
+            fi
             printf '#!/bin/sh\nprintf "%%s\\n" "%s repo fixture"\n' "$name" > "$work/pkg/usr/bin/$name"
             chmod 0755 "$work/pkg/usr/bin/$name"
             for arch in amd64 arm64; do
                 cat > "$work/pkg/DEBIAN/control" <<EOF
 Package: $name
-Version: $version
+Version: $deb_version
 Architecture: $arch
 Maintainer: FenoCroft Pages fixture <pages@example.invalid>
 Description: FenoCroft package repository test fixture

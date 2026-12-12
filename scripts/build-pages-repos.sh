@@ -36,6 +36,11 @@ for deb in "$assets"/*.deb; do
     name=$(dpkg-deb --field "$deb" Package)
     version=$(dpkg-deb --field "$deb" Version)
     arch=$(dpkg-deb --field "$deb" Architecture)
+    # The agent's nfpm recipe sets Debian revision 1. Release filenames use
+    # the upstream version; apt-ftparchive keeps the full version in Packages.
+    if [[ $name == feno ]]; then
+        version=${version%-1}
+    fi
     if [[ ! $name =~ $package_name || ! $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ||
         ! $arch =~ ^(amd64|arm64)$ || ${deb##*/} != "${name}_${version}_${arch}.deb" ]]; then
         echo "Unexpected Debian asset: $deb" >&2
