@@ -127,7 +127,18 @@ button { color: var(--text); background: var(--surface); border: 1px solid var(-
 .prose table { width: 100%; border-collapse: collapse; }
 .prose th, .prose td { padding: .45rem .65rem; border-bottom: 1px solid var(--border); text-align: left; }
 .docs-layout { display: grid; gap: 1.5rem; padding-top: 2rem; }
-.docs-layout .prose { min-width: 0; padding-top: 0; overflow-wrap: break-word; }
+.docs-layout .prose { min-width: 0; padding-top: 0; overflow-wrap: anywhere; }
+.docs-layout .prose img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin-block: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: .5rem;
+}
+.docs-layout .prose :is(h2, h3, h4) { scroll-margin-top: 1rem; }
+.docs-layout .prose table { display: block; overflow-x: auto; }
+.docs-layout .prose :is(th, td) { vertical-align: top; }
 .docs-nav { background: var(--surface); border: 1px solid var(--border); border-radius: .6rem; padding: .75rem; }
 .docs-nav .eyebrow { margin: .25rem .6rem .5rem; }
 .docs-nav ul {
