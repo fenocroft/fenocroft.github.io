@@ -32,7 +32,7 @@ printf '%s\n' "${FENO_GPG_PASSPHRASE:-}" > "$work/passphrase"
 chmod 0600 "$work/passphrase"
 
 mkdir -p "$work/apt/pool/main" "$work/rpm/Packages"
-package_name='^feno(-(skills|playbooks|mcp-[a-z0-9][a-z0-9-]*))?$'
+package_name='^feno(-(desktop|skills|playbooks|mcp-[a-z0-9][a-z0-9-]*))?$'
 shopt -s nullglob
 for deb in "$assets"/*.deb; do
     name=$(dpkg-deb --field "$deb" Package)
@@ -40,7 +40,7 @@ for deb in "$assets"/*.deb; do
     arch=$(dpkg-deb --field "$deb" Architecture)
     # The agent's nfpm recipe sets Debian revision 1. Release filenames use
     # the upstream version; apt-ftparchive keeps the full version in Packages.
-    if [[ $name == feno || $name == feno-skills || $name == feno-playbooks ]]; then
+    if [[ $name == feno || $name == feno-desktop || $name == feno-skills || $name == feno-playbooks ]]; then
         version=${version%-1}
     fi
     if [[ $name == feno-skills || $name == feno-playbooks ]]; then

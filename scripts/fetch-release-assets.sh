@@ -17,6 +17,7 @@ export GH_TOKEN=${GH_TOKEN:-${GITHUB_TOKEN:-}}
 sources="$temporary/sources"
 {
     printf 'fenocroft/feno-agent\tfeno\tfeno\tbinary\n'
+    printf 'fenocroft/feno-ui\tfeno-desktop\tfeno-desktop\tbinary\n'
     printf 'fenocroft/feno-skills\tfeno-skills\tfeno-skills\tnoarch\n'
     printf 'fenocroft/feno-playbooks\tfeno-playbooks\tfeno-playbooks\tnoarch\n'
 } > "$sources"
@@ -90,6 +91,7 @@ plugin_package='^feno-mcp-[a-z0-9][a-z0-9-]*$'
 declare -A seen
 while IFS=$'\t' read -r repository deb rpm arch_mode; do
     if [[ ($repository == fenocroft/feno-agent && $deb == feno && $rpm == feno && $arch_mode == binary) ||
+          ($repository == fenocroft/feno-ui && $deb == feno-desktop && $rpm == feno-desktop && $arch_mode == binary) ||
           ($repository == fenocroft/feno-skills && $deb == feno-skills && $rpm == feno-skills && $arch_mode == noarch) ||
           ($repository == fenocroft/feno-playbooks && $deb == feno-playbooks && $rpm == feno-playbooks && $arch_mode == noarch) ]]; then
         :
