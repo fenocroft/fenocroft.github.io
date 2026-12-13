@@ -1,8 +1,49 @@
 +++
-title = "Create skills and playbooks"
-description = "Write custom skill instructions and scheduled routine playbooks."
+title = "Create skills, playbooks and plugins"
+description = "Ask an agent to draft a skill, routine or MCP plugin, or write your own Markdown files."
 template = "page.html"
 +++
+
+## Ask an agent to create one
+
+A **skill** teaches an agent how to do a task. A **playbook** tells it when
+to run. A **plugin** adds a tool or connects a service. Choose the smallest
+one that solves your problem.
+
+On the daemon host, refresh the official catalog and install the authoring
+skills you need:
+
+```sh
+feno skill sync
+feno skill install fenocroft-skill-author
+feno skill install fenocroft-playbook-author
+feno skill install fenocroft-plugin-author
+```
+
+Or use **Skills → Catalog** and choose **Install to User**. In **Console**,
+start a new session with the intended agent, select the authoring skill under
+**Preload skills**, and describe the result you want. If the skill is missing,
+check the agent's `skills` patterns, run mode and available tools.
+
+### Example requests
+
+- **Skill:** “Use `fenocroft-skill-author` to propose a `release-notes` skill.
+  Summarize the changes between two Git tags, group them by user impact, and
+  flag breaking changes. Don't publish anything.”
+- **Playbook:** “Use `fenocroft-playbook-author` to propose a read-only
+  routine for this agent. Every Monday at 09:00 Europe/London, summarize
+  changes to the README over the past week. Show me the schedule and prompt.”
+- **Plugin:** “Use `fenocroft-plugin-author` to draft a local stdio MCP
+  plugin with one read-only tool that converts Unix timestamps to UTC.
+  Include input validation, tests and a sample `fenod.toml` attachment.
+  Don't install or enable it.”
+
+Review skill and routine proposals in **Approvals**. Check the skill files
+or the routine's target, triggers and permissions before approving. If the
+agent can only return a draft, follow the manual steps below. For a plugin,
+use a writable development worktree if you want the agent to create files.
+Review and test the code before [connecting it to the daemon](@/docs/mcp-plugins.md):
+plugins run on the host, outside the agent sandbox.
 
 ## Custom skills
 

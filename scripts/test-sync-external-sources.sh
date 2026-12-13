@@ -27,7 +27,7 @@ template = "docs.html"
 page_template = "docs.html"
 +++
 EOF
-for page in quickstart routines skills-and-memory; do
+for page in quickstart routines skills-and-memory mcp-plugins; do
     cat > "$work/legacy/site/content/docs/$page.md" <<EOF
 +++
 title = "$page"
