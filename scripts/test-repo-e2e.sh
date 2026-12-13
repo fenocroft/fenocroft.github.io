@@ -35,7 +35,7 @@ prepare_fixtures() {
         fi
         for version in "${versions[@]}"; do
             deb_version=$version
-            if [[ $name == feno && $version == 0.1.0 ]]; then
+            if [[ ($name == feno || $name == feno-desktop) && $version == 0.1.0 ]]; then
                 deb_version+=-1
             fi
             printf '#!/bin/sh\nprintf "%%s\\n" "%s repo fixture"\n' "$name" > "$work/pkg/usr/bin/$name"
