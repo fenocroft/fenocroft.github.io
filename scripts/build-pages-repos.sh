@@ -32,7 +32,7 @@ printf '%s\n' "${FENO_GPG_PASSPHRASE:-}" > "$work/passphrase"
 chmod 0600 "$work/passphrase"
 
 mkdir -p "$work/apt/pool/main" "$work/rpm/Packages"
-package_name='^feno(-(desktop|skills|playbooks|mcp-[a-z0-9][a-z0-9-]*))?$'
+package_name='^feno(-(desktop|mcp-[a-z0-9][a-z0-9-]*))?$'
 shopt -s nullglob
 for deb in "$assets"/*.deb; do
     name=$(dpkg-deb --field "$deb" Package)
@@ -40,16 +40,11 @@ for deb in "$assets"/*.deb; do
     arch=$(dpkg-deb --field "$deb" Architecture)
     # The agent's nfpm recipe sets Debian revision 1. Release filenames use
     # the upstream version; apt-ftparchive keeps the full version in Packages.
-    if [[ $name == feno || $name == feno-desktop || $name == feno-skills || $name == feno-playbooks ]]; then
+    if [[ $name == feno || $name == feno-desktop ]]; then
         version=${version%-1}
     fi
-    if [[ $name == feno-skills || $name == feno-playbooks ]]; then
-        expected_deb_arch='^all$'
-    else
-        expected_deb_arch='^(amd64|arm64)$'
-    fi
     if [[ ! $name =~ $package_name || ! $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ||
-        ! $arch =~ $expected_deb_arch || ${deb##*/} != "${name}_${version}_${arch}.deb" ]]; then
+        ! $arch =~ ^(amd64|arm64)$ || ${deb##*/} != "${name}_${version}_${arch}.deb" ]]; then
         echo "Unexpected Debian asset: $deb" >&2
         exit 1
     fi
@@ -91,13 +86,8 @@ rpmkeys --dbpath "$work/rpmdb" --import "$work/gpg.key"
 for rpm in "$assets"/*.rpm; do
     metadata=$(rpm -qp --qf '%{NAME} %{VERSION} %{RELEASE} %{ARCH}\n' "$rpm")
     read -r name version release arch <<< "$metadata"
-    if [[ $name == feno-skills || $name == feno-playbooks ]]; then
-        expected_rpm_arch='^noarch$'
-    else
-        expected_rpm_arch='^(x86_64|aarch64)$'
-    fi
     if [[ ! $name =~ $package_name || ! $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ || $release != 1 ||
-        ! $arch =~ $expected_rpm_arch || ${rpm##*/} != "$name-$version-$release.$arch.rpm" ]]; then
+        ! $arch =~ ^(x86_64|aarch64)$ || ${rpm##*/} != "$name-$version-$release.$arch.rpm" ]]; then
         echo "Unexpected RPM asset: $rpm" >&2
         exit 1
     fi

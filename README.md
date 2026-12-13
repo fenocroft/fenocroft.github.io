@@ -11,10 +11,12 @@ shape: fields from `[plugin]` are directly in each `plugins[]` entry, and
 nested. Generated content and repository files are ignored by Git.
 
 The package job indexes two stable `vX.Y.Z` releases per source, ordered by
-publication time. It always includes `feno-agent`; only official
+publication time. It includes `feno-agent` and `feno-ui`; only official
 `fenocroft/feno-mcp-*` catalog entries add package sources. Repos without stable
 releases are skipped. Both architectures of each DEB and RPM must match the
 release's `SHA256SUMS`; missing or mismatched assets fail the deployment.
+Skills and playbooks are distributed through their signed catalogs and archives,
+not as native packages.
 The final site and package tree must be under 750 MB.
 
 ## Local verification
