@@ -18,8 +18,6 @@ sources="$temporary/sources"
 {
     printf 'fenocroft/feno-agent\tfeno\tfeno\tbinary\n'
     printf 'fenocroft/feno-ui\tfeno-desktop\tfeno-desktop\tbinary\n'
-    printf 'fenocroft/feno-skills\tfeno-skills\tfeno-skills\tnoarch\n'
-    printf 'fenocroft/feno-playbooks\tfeno-playbooks\tfeno-playbooks\tnoarch\n'
 } > "$sources"
 catalog=${CATALOG_JSON:-$root/data/plugins.json}
 if [[ -f $catalog ]]; then
@@ -50,17 +48,10 @@ fetch_repo() {
     while IFS= read -r tag; do
         version=${tag#v}
         stage=$(mktemp -d "$temporary/release.XXXXXXXX")
-        if [[ $arch_mode == noarch ]]; then
-            files=(
-                "${deb}_${version}_all.deb"
-                "$rpm-$version-1.noarch.rpm"
-            )
-        else
-            files=(
-                "${deb}_${version}_amd64.deb" "${deb}_${version}_arm64.deb"
-                "$rpm-$version-1.x86_64.rpm" "$rpm-$version-1.aarch64.rpm"
-            )
-        fi
+        files=(
+            "${deb}_${version}_amd64.deb" "${deb}_${version}_arm64.deb"
+            "$rpm-$version-1.x86_64.rpm" "$rpm-$version-1.aarch64.rpm"
+        )
         patterns=(--pattern SHA256SUMS)
         for file in "${files[@]}"; do
             patterns+=(--pattern "$file")
@@ -91,9 +82,7 @@ plugin_package='^feno-mcp-[a-z0-9][a-z0-9-]*$'
 declare -A seen
 while IFS=$'\t' read -r repository deb rpm arch_mode; do
     if [[ ($repository == fenocroft/feno-agent && $deb == feno && $rpm == feno && $arch_mode == binary) ||
-          ($repository == fenocroft/feno-ui && $deb == feno-desktop && $rpm == feno-desktop && $arch_mode == binary) ||
-          ($repository == fenocroft/feno-skills && $deb == feno-skills && $rpm == feno-skills && $arch_mode == noarch) ||
-          ($repository == fenocroft/feno-playbooks && $deb == feno-playbooks && $rpm == feno-playbooks && $arch_mode == noarch) ]]; then
+          ($repository == fenocroft/feno-ui && $deb == feno-desktop && $rpm == feno-desktop && $arch_mode == binary) ]]; then
         :
     else
         if [[ ! $repository =~ ^fenocroft/feno-mcp-[a-z0-9][a-z0-9-]*$ ||

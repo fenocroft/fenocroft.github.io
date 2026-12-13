@@ -20,8 +20,6 @@ if args[:2] == ["api", "--paginate"]:
     versions = {
         "feno-agent": ["0.1.1", "0.1.2", "0.1.0", "0.0.9"],
         "feno-ui": ["0.1.0"],
-        "feno-skills": ["0.1.0"],
-        "feno-playbooks": ["0.1.0"],
         "feno-mcp-github": ["0.1.0"],
         "feno-mcp-pending": [],
     }[repo]
@@ -38,22 +36,14 @@ elif args[:2] == ["release", "download"]:
     package = {
         "fenocroft/feno-agent": "feno",
         "fenocroft/feno-ui": "feno-desktop",
-        "fenocroft/feno-skills": "feno-skills",
-        "fenocroft/feno-playbooks": "feno-playbooks",
         "fenocroft/feno-mcp-github": "feno-mcp-github",
     }[repo]
     dest = Path(args[args.index("--dir") + 1])
     patterns = args[args.index("--dir") + 2:][1::2]
-    if package in ("feno-skills", "feno-playbooks"):
-        expected = [
-            "SHA256SUMS", f"{package}_{version}_all.deb",
-            f"{package}-{version}-1.noarch.rpm",
-        ]
-    else:
-        expected = [
-            "SHA256SUMS", f"{package}_{version}_amd64.deb", f"{package}_{version}_arm64.deb",
-            f"{package}-{version}-1.x86_64.rpm", f"{package}-{version}-1.aarch64.rpm",
-        ]
+    expected = [
+        "SHA256SUMS", f"{package}_{version}_amd64.deb", f"{package}_{version}_arm64.deb",
+        f"{package}-{version}-1.x86_64.rpm", f"{package}-{version}-1.aarch64.rpm",
+    ]
     assert patterns == expected, patterns
     with (dest / "SHA256SUMS").open("w") as sums:
         for name in patterns[1:]:
