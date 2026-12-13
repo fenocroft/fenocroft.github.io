@@ -15,27 +15,32 @@ mkdir "$temporary/packages"
 export GH_TOKEN=${GH_TOKEN:-${GITHUB_TOKEN:-}}
 
 sources="$temporary/sources"
-printf 'fenocroft/feno-agent\tfeno\tfeno\n' > "$sources"
+{
+    printf 'fenocroft/feno-agent\tfeno\tfeno\tbinary\n'
+    printf 'fenocroft/feno-skills\tfeno-skills\tfeno-skills\tnoarch\n'
+    printf 'fenocroft/feno-playbooks\tfeno-playbooks\tfeno-playbooks\tnoarch\n'
+} > "$sources"
 catalog=${CATALOG_JSON:-$root/data/plugins.json}
 if [[ -f $catalog ]]; then
     jq -r '
         [.plugins[] | select(.tier == "official") |
          [.repo_slug, (.distribution.apt_package // (.repo_slug | split("/") | last)),
-                      (.distribution.rpm_package // (.repo_slug | split("/") | last))]]
+                      (.distribution.rpm_package // (.repo_slug | split("/") | last)),
+                      "binary"]]
         | unique[] | @tsv
     ' "$catalog" >> "$sources"
 fi
 
 fetch_repo() {
-    local repository=$1 deb=$2 rpm=$3 tags tag version stage file digest
+    local repository=$1 deb=$2 rpm=$3 arch_mode=$4 tags tag version stage file digest
     local -a files patterns
     tags=$(
-        gh api --paginate "repos/$repository/releases?per_page=2" |
+        gh api --paginate "repos/$repository/releases?per_page=2" 2>/dev/null |
             jq -sr '
                 [.[][] | select(.draft == false and .prerelease == false and
                                 (.tag_name | test("^v[0-9]+\\.[0-9]+\\.[0-9]+$")))]
                 | sort_by(.published_at) | reverse | .[:2][] | .tag_name
-            '
+            ' || true
     )
     if [[ -z $tags ]]; then
         echo "$repository: no stable releases."
@@ -44,10 +49,17 @@ fetch_repo() {
     while IFS= read -r tag; do
         version=${tag#v}
         stage=$(mktemp -d "$temporary/release.XXXXXXXX")
-        files=(
-            "${deb}_${version}_amd64.deb" "${deb}_${version}_arm64.deb"
-            "$rpm-$version-1.x86_64.rpm" "$rpm-$version-1.aarch64.rpm"
-        )
+        if [[ $arch_mode == noarch ]]; then
+            files=(
+                "${deb}_${version}_all.deb"
+                "$rpm-$version-1.noarch.rpm"
+            )
+        else
+            files=(
+                "${deb}_${version}_amd64.deb" "${deb}_${version}_arm64.deb"
+                "$rpm-$version-1.x86_64.rpm" "$rpm-$version-1.aarch64.rpm"
+            )
+        fi
         patterns=(--pattern SHA256SUMS)
         for file in "${files[@]}"; do
             patterns+=(--pattern "$file")
@@ -76,12 +88,15 @@ fetch_repo() {
 
 plugin_package='^feno-mcp-[a-z0-9][a-z0-9-]*$'
 declare -A seen
-while IFS=$'\t' read -r repository deb rpm; do
-    if [[ $repository != fenocroft/feno-agent ||
-        $deb != feno || $rpm != feno ]]; then
+while IFS=$'\t' read -r repository deb rpm arch_mode; do
+    if [[ ($repository == fenocroft/feno-agent && $deb == feno && $rpm == feno && $arch_mode == binary) ||
+          ($repository == fenocroft/feno-skills && $deb == feno-skills && $rpm == feno-skills && $arch_mode == noarch) ||
+          ($repository == fenocroft/feno-playbooks && $deb == feno-playbooks && $rpm == feno-playbooks && $arch_mode == noarch) ]]; then
+        :
+    else
         if [[ ! $repository =~ ^fenocroft/feno-mcp-[a-z0-9][a-z0-9-]*$ ||
-            ! $deb =~ $plugin_package || ! $rpm =~ $plugin_package ]]; then
-            echo "Invalid official package source: $repository ($deb, $rpm)" >&2
+            ! $deb =~ $plugin_package || ! $rpm =~ $plugin_package || $arch_mode != binary ]]; then
+            echo "Invalid official package source: $repository ($deb, $rpm, $arch_mode)" >&2
             exit 1
         fi
     fi
@@ -90,7 +105,7 @@ while IFS=$'\t' read -r repository deb rpm; do
         exit 1
     fi
     seen[$repository]=1
-    fetch_repo "$repository" "$deb" "$rpm"
+    fetch_repo "$repository" "$deb" "$rpm" "$arch_mode"
 done < "$sources"
 
 mv -- "$temporary/packages" "$destination"

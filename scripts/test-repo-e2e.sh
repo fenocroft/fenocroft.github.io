@@ -81,6 +81,43 @@ EOF
         done
     done
 
+    # Build noarch/all fixtures for feno-skills and feno-playbooks.
+    for pkg_name in feno-skills feno-playbooks; do
+        mkdir -p "$work/noarch-pkg/DEBIAN" "$work/noarch-pkg/usr/share/feno"
+        printf '%s fixture\n' "$pkg_name" > "$work/noarch-pkg/usr/share/feno/$pkg_name.txt"
+        cat > "$work/noarch-pkg/DEBIAN/control" <<EOF
+Package: $pkg_name
+Version: 0.1.0
+Architecture: all
+Maintainer: FenoCroft Pages fixture <pages@example.invalid>
+Description: FenoCroft noarch repository test fixture
+EOF
+        dpkg-deb --root-owner-group --build "$work/noarch-pkg" "$work/assets/${pkg_name}_0.1.0_all.deb"
+        rm -rf "$work/noarch-pkg"
+        cat > "$work/rpmbuild/SPECS/noarch.spec" <<'EOF'
+Name: %{fixture_name}
+Version: 0.1.0
+Release: 1
+BuildArch: noarch
+Summary: FenoCroft noarch repository test fixture
+License: Apache-2.0
+AutoReqProv: no
+
+%description
+Test only.
+
+%install
+/usr/bin/install -d %{buildroot}/usr/share/feno
+echo '%{name} fixture' > %{buildroot}/usr/share/feno/%{name}.txt
+
+%files
+/usr/share/feno/%{name}.txt
+EOF
+        rpmbuild --define "_topdir $work/rpmbuild" --define "fixture_name $pkg_name" \
+            -bb "$work/rpmbuild/SPECS/noarch.spec"
+        cp -- "$work/rpmbuild/RPMS/noarch/$pkg_name-0.1.0-1.noarch.rpm" "$work/assets/"
+    done
+
     cp -a -- "$root/public/." "$work/http/full/"
     cp -a -- "$root/public/." "$work/http/empty/"
     mkdir "$work/empty-assets"
@@ -91,9 +128,11 @@ EOF
     local index
     for arch in amd64 arm64; do
         index="apt/dists/stable/main/binary-$arch/Packages"
-        test "$(grep '^Architecture:' "$work/http/full/$index" | sort -u)" = "Architecture: $arch"
+        test "$(grep '^Architecture:' "$work/http/full/$index" | sort -u | tr '\n' ',')" = "Architecture: all,Architecture: $arch,"
         test "$(grep -c '^Package: feno$' "$work/http/full/$index")" = 2
         test "$(grep -c '^Package: feno-mcp-github$' "$work/http/full/$index")" = 1
+        test "$(grep -c '^Package: feno-skills$' "$work/http/full/$index")" = 1
+        test "$(grep -c '^Package: feno-playbooks$' "$work/http/full/$index")" = 1
         test -f "$work/http/empty/$index"
         test ! -s "$work/http/empty/$index"
     done
@@ -102,6 +141,8 @@ EOF
     local catalog="$work/http/full/catalog/v1/index.json"
     cmp "$root/data/plugins.json" "$catalog"
     gpgv --keyring "$work/http/full/feno.gpg" "$catalog.asc" "$catalog"
+    gpgv --keyring "$work/http/full/feno.gpg" "$work/http/full/skills/v1/index.json.asc" "$work/http/full/skills/v1/index.json"
+    gpgv --keyring "$work/http/full/feno.gpg" "$work/http/full/playbooks/v1/index.json.asc" "$work/http/full/playbooks/v1/index.json"
     mkdir "$work/oversize"
     cp -r -- "$root/static/apt" "$root/static/rpm" "$work/oversize/"
     truncate --size=750000000 "$work/oversize/padding"
@@ -167,7 +208,7 @@ cd "$root"
 zola build --base-url https://fenocroft.github.io
 zola check
 test ! -e public/CNAME
-for path in install.sh apt/feno.sources rpm/feno.repo docs/index.html skills/index.html plugins/index.html; do
+for path in install.sh apt/feno.sources rpm/feno.repo docs/index.html skills/index.html playbooks/index.html plugins/index.html; do
     test -f "public/$path"
 done
 grep -q 'https://fenocroft.github.io/plugins/' public/index.html
@@ -209,7 +250,8 @@ for ((attempt=0; attempt<100; attempt++)); do
 done
 base="http://127.0.0.1:$(cat "$work/port")"
 for path in '' install.sh gpg.key feno.gpg apt/dists/stable/InRelease \
-    rpm/repodata/repomd.xml.asc catalog/v1/index.json catalog/v1/index.json.asc; do
+    rpm/repodata/repomd.xml.asc catalog/v1/index.json catalog/v1/index.json.asc \
+    skills/v1/index.json skills/v1/index.json.asc playbooks/v1/index.json playbooks/v1/index.json.asc; do
     curl --fail --silent --show-error --output /dev/null "$base/full/$path"
 done
 
@@ -264,9 +306,11 @@ EOF
         apt update
         select_repo full/apt
         apt update
-        apt install -y feno feno-mcp-github
+        apt install -y feno feno-mcp-github feno-skills feno-playbooks
         test "$(feno)" = "feno repo fixture"
         test "$(feno-mcp-github)" = "feno-mcp-github repo fixture"
+        test -f /usr/share/feno/feno-skills.txt
+        test -f /usr/share/feno/feno-playbooks.txt
         test "$(dpkg-query -W -f="\${Version}" feno)" = 0.1.1
         select_repo apt-tampered
         if apt update >/tmp/apt-tampered.log 2>&1; then
@@ -300,9 +344,11 @@ EOF
             select_repo empty/rpm feno-empty
             repo_dnf makecache
             select_repo full/rpm feno
-            repo_dnf install feno feno-mcp-github
+            repo_dnf install feno feno-mcp-github feno-skills feno-playbooks
             test "$(feno)" = "feno repo fixture"
             test "$(feno-mcp-github)" = "feno-mcp-github repo fixture"
+            test -f /usr/share/feno/feno-skills.txt
+            test -f /usr/share/feno/feno-playbooks.txt
             test "$(rpm -q --qf "%{VERSION}" feno)" = 0.1.1
             select_repo rpm-tampered feno-tampered
             if repo_dnf makecache >/tmp/rpm-tampered.log 2>&1; then

@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}{{ section.title }} · {{ config.title }}{% endblock title %}
+{% block content %}
+<section class="wrap prose">
+  <h1>{{ section.title }}</h1>
+  {{ section.content | safe }}
+  {% set catalog = load_data(path="data/skills.json") %}
+  {% if catalog.skills | length > 0 %}
+  <div id="skill-filters" hidden>
+    <label for="skill-search">Search skills</label>
+    <input id="skill-search" type="search">
+    <label for="skill-category">Category</label>
+    <select id="skill-category">
+      <option value="">All categories</option>
+      <option value="debugging">Debugging</option>
+      <option value="review">Review</option>
+      <option value="refactoring">Refactoring</option>
+      <option value="ops">Ops</option>
+      <option value="release">Release</option>
+    </select>
+  </div>
+  <p id="skill-no-match" role="status" hidden>No skills match your filters.</p>
+  <ul class="doc-list">
+    {% for skill in catalog.skills %}
+    <li data-skill-category="{{ skill.category }}">
+      <h2>{{ skill.name }}</h2>
+      <p><strong>{{ skill.category | capitalize }}</strong> · {{ skill.tier | capitalize }} · v{{ skill.version }} · Modes: {{ skill.allowed_modes | join(sep=", ") }}</p>
+      <p>{{ skill.description }}</p>
+      <p>~{{ skill.stage1_tokens }} Stage-1 tokens · ~{{ skill.stage2_tokens }} Stage-2 tokens</p>
+      {% if skill.scripts and skill.scripts | length > 0 %}
+      <p>Scripts: <code>{{ skill.scripts | join(sep=", ") }}</code></p>
+      {% endif %}
+      {% if skill.references and skill.references | length > 0 %}
+      <p>References: <code>{{ skill.references | join(sep=", ") }}</code></p>
+      {% endif %}
+      {% if skill.recommended_plugins and skill.recommended_plugins | length > 0 %}
+      <p>Recommended MCP plugins:
+        {% for plugin in skill.recommended_plugins %}
+        <a href="{{ get_url(path='@/plugins/_index.md') }}">{{ plugin }}</a>{% if not loop.last %}, {% endif %}
+        {% endfor %}
+      </p>
+      {% endif %}
+      <div data-panel>
+        <pre><code>feno skill install {{ skill.name }}</code></pre>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  <script defer src="{{ get_url(path='js/skills.js') }}"></script>
+  {% else %}
+  <p>No skills have been published yet.</p>
+  {% endif %}
+</section>
+{% endblock content %}

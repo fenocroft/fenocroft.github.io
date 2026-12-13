@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}{{ section.title }} · {{ config.title }}{% endblock title %}
+{% block content %}
+<section class="wrap prose">
+  <h1>{{ section.title }}</h1>
+  {{ section.content | safe }}
+  {% set catalog = load_data(path="data/playbooks.json") %}
+  {% if catalog.playbooks | length > 0 %}
+  <div id="playbook-filters" hidden>
+    <label for="playbook-search">Search playbooks</label>
+    <input id="playbook-search" type="search">
+    <label for="playbook-category">Category</label>
+    <select id="playbook-category">
+      <option value="">All categories</option>
+      <option value="review">Review</option>
+      <option value="triage">Triage</option>
+      <option value="quality">Quality</option>
+      <option value="ops">Ops</option>
+      <option value="release">Release</option>
+    </select>
+  </div>
+  <p id="playbook-no-match" role="status" hidden>No routine playbooks match your filters.</p>
+  <ul class="doc-list">
+    {% for pb in catalog.playbooks %}
+    <li data-playbook-category="{{ pb.category }}">
+      <h2>{{ pb.name }}</h2>
+      <p><strong>{{ pb.category | capitalize }}</strong> · {{ pb.slug }} · v{{ pb.version }} · Mode: <code>{{ pb.mode }}</code></p>
+      <p>{{ pb.description }}</p>
+      <p>Triggers: <code>{{ pb.triggers_summary | join(sep=", ") }}</code> · Storm control: <code>{{ pb.concurrency }}</code>{% if pb.debounce_ms > 0 %} (debounce {{ pb.debounce_ms }}ms){% endif %}</p>
+      {% if pb.required_plugins and pb.required_plugins | length > 0 %}
+      <p>Plugins:
+        {% for plugin in pb.required_plugins %}
+        <a href="{{ get_url(path='@/plugins/_index.md') }}">{{ plugin }}</a>{% if not loop.last %}, {% endif %}
+        {% endfor %}
+      </p>
+      {% endif %}
+      {% if pb.recommended_skills and pb.recommended_skills | length > 0 %}
+      <p>Preloaded skills:
+        {% for skill in pb.recommended_skills %}
+        <a href="{{ get_url(path='@/skills/_index.md') }}">{{ skill }}</a>{% if not loop.last %}, {% endif %}
+        {% endfor %}
+      </p>
+      {% endif %}
+      <div data-panel>
+        <pre><code>feno routine install {{ pb.slug }} --agent &lt;agent-id&gt;{% for k, v in pb.vars %}{% if v.required %} --set {{ k }}={{ v.example | default(value="VALUE") }}{% endif %}{% endfor %}</code></pre>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  <script defer src="{{ get_url(path='js/playbooks.js') }}"></script>
+  {% else %}
+  <p>No routine playbooks have been published yet.</p>
+  {% endif %}
+</section>
+{% endblock content %}

@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
   repository_dispatch:
-    types: [docs-updated, release-published, catalog-updated]
+    types: [docs-updated, release-published, catalog-updated, skills-updated, playbooks-updated]
   workflow_dispatch:
 
 permissions:
@@ -61,6 +61,8 @@ jobs:
       PUBLIC_DIR: ${{ github.workspace }}/public
       ASSETS_DIR: ${{ github.workspace }}/.local/feno-release-assets
       FENO_REQUIRE_CATALOG: ${{ github.event.action == 'catalog-updated' && 'true' || vars.FENO_REQUIRE_CATALOG }}
+      FENO_REQUIRE_SKILLS: ${{ github.event.action == 'skills-updated' && 'true' || 'false' }}
+      FENO_REQUIRE_PLAYBOOKS: ${{ github.event.action == 'playbooks-updated' && 'true' || 'false' }}
     steps:
       - name: Install repository tools
         env:

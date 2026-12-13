@@ -1,8 +1,8 @@
 +++
-title = "Skill packs"
-template = "section.html"
+title = "Official skills catalog"
+template = "skills.html"
 +++
 
-A skill pack is a directory with a `SKILL.md` manifest and optional `scripts/` and `references/` directories. Install a local pack or an HTTPS Git repository with `feno skill install`, then check its visibility with `feno skill ls --agent <id>`.
+Install all 12 official starter skills system-wide with `sudo apt install feno-skills` or `sudo dnf install feno-skills`, or install individual SHA-256 verified packs into `~/.config/feno/skills/` with `feno skill install <slug>`.
 
-See [Skills and memory](@/docs/skills-and-memory.md) for a sample manifest and how approval works.
+See [Skills and memory](@/docs/skills-and-memory.md) for the two-stage progressive loading model and approval rules.
