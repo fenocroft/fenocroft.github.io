@@ -19,6 +19,7 @@ if args[:2] == ["api", "--paginate"]:
     repo = re.fullmatch(r"repos/fenocroft/([^/]+)/releases\?per_page=2", args[2])[1]
     versions = {
         "feno-agent": ["0.1.1", "0.1.2", "0.1.0", "0.0.9"],
+        "feno-ui": ["0.1.0"],
         "feno-skills": ["0.1.0"],
         "feno-playbooks": ["0.1.0"],
         "feno-mcp-github": ["0.1.0"],
@@ -36,6 +37,7 @@ elif args[:2] == ["release", "download"]:
     repo = args[args.index("--repo") + 1]
     package = {
         "fenocroft/feno-agent": "feno",
+        "fenocroft/feno-ui": "feno-desktop",
         "fenocroft/feno-skills": "feno-skills",
         "fenocroft/feno-playbooks": "feno-playbooks",
         "fenocroft/feno-mcp-github": "feno-mcp-github",

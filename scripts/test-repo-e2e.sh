@@ -28,14 +28,14 @@ prepare_fixtures() {
     import_distribution_subkey
 
     mkdir -p "$work/pkg/DEBIAN" "$work/pkg/usr/bin" "$work/rpmbuild/SPECS" "$work/assets"
-    for name in feno feno-mcp-github; do
+    for name in feno feno-desktop feno-mcp-github; do
         versions=(0.1.0)
         if [[ $name == feno ]]; then
             versions+=(0.1.1)
         fi
         for version in "${versions[@]}"; do
             deb_version=$version
-            if [[ $name == feno && $version == 0.1.0 ]]; then
+            if [[ ($name == feno || $name == feno-desktop) && $version == 0.1.0 ]]; then
                 deb_version+=-1
             fi
             printf '#!/bin/sh\nprintf "%%s\\n" "%s repo fixture"\n' "$name" > "$work/pkg/usr/bin/$name"
@@ -130,6 +130,7 @@ EOF
         index="apt/dists/stable/main/binary-$arch/Packages"
         test "$(grep '^Architecture:' "$work/http/full/$index" | sort -u | tr '\n' ',')" = "Architecture: all,Architecture: $arch,"
         test "$(grep -c '^Package: feno$' "$work/http/full/$index")" = 2
+        test "$(grep -c '^Package: feno-desktop$' "$work/http/full/$index")" = 1
         test "$(grep -c '^Package: feno-mcp-github$' "$work/http/full/$index")" = 1
         test "$(grep -c '^Package: feno-skills$' "$work/http/full/$index")" = 1
         test "$(grep -c '^Package: feno-playbooks$' "$work/http/full/$index")" = 1
@@ -306,7 +307,8 @@ EOF
         apt update
         select_repo full/apt
         apt update
-        apt install -y feno feno-mcp-github feno-skills feno-playbooks
+        apt install -y feno feno-desktop feno-mcp-github feno-skills feno-playbooks
+        test "$(feno-desktop)" = "feno-desktop repo fixture"
         test "$(feno)" = "feno repo fixture"
         test "$(feno-mcp-github)" = "feno-mcp-github repo fixture"
         test -f /usr/share/feno/feno-skills.txt
@@ -344,7 +346,8 @@ EOF
             select_repo empty/rpm feno-empty
             repo_dnf makecache
             select_repo full/rpm feno
-            repo_dnf install feno feno-mcp-github feno-skills feno-playbooks
+            repo_dnf install feno feno-desktop feno-mcp-github feno-skills feno-playbooks
+            test "$(feno-desktop)" = "feno-desktop repo fixture"
             test "$(feno)" = "feno repo fixture"
             test "$(feno-mcp-github)" = "feno-mcp-github repo fixture"
             test -f /usr/share/feno/feno-skills.txt
