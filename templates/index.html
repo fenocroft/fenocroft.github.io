@@ -229,6 +229,6 @@ sudo dnf install feno</code></pre>
     <h3>macOS (planned distribution)</h3>
     <p>Apple Silicon compile checks and LaunchAgent support are in place across the daemon and desktop client. Follow the <a href="https://github.com/fenocroft/feno-agent/releases">agent</a> and <a href="https://github.com/fenocroft/feno-ui/releases">UI</a> release notes for signed macOS binaries. The installer currently ships Linux binaries.</p>
   </div>
-  <p class="next">After installing <code>feno</code>, run <code>feno init</code> as your regular user, configure your model endpoint, then run <code>feno doctor</code> and <code>feno service install --enable</code>. Ready for the interface? Follow the <a href="{{ get_url(path='@/docs/user-interface.md') }}">Web and desktop UI guide</a> to sign in via browser or connect <code>feno-desktop</code>.</p>
+  <p class="next">After installing <code>feno</code>, run <code>feno ui</code> (for a one-step browser pairing link) or <code>feno setup</code> (for headless setup), or launch <code>feno-desktop</code> and click <strong>Start local daemon</strong>—then finish connecting your AI provider and first agent right in the Setup wizard. See the <a href="{{ get_url(path='@/docs/user-interface.md') }}">Web and desktop UI guide</a>.</p>
 </section>
 {% endblock content %}
