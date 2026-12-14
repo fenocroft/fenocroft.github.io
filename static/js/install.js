@@ -1,7 +1,10 @@
-const install = document.querySelector("[data-install]");
+const tabGroups = document.querySelectorAll("[data-tabgroup], [data-install]");
+const panelRegistry = new Map();
 
-if (install) {
-  const list = install.querySelector("[data-tabs]");
+for (const group of tabGroups) {
+  const list = group.querySelector("[data-tabs]");
+  if (!list || list.getAttribute("role") === "tablist") continue;
+
   const tabs = [...list.querySelectorAll("button")];
   const panels = tabs.map(tab => document.getElementById(tab.dataset.target));
 
@@ -16,10 +19,12 @@ if (install) {
 
   list.setAttribute("role", "tablist");
   tabs.forEach((tab, index) => {
+    const panel = panels[index];
     tab.setAttribute("role", "tab");
-    tab.setAttribute("aria-controls", panels[index].id);
-    panels[index].setAttribute("role", "tabpanel");
-    panels[index].setAttribute("aria-labelledby", tab.id);
+    tab.setAttribute("aria-controls", panel.id);
+    panel.setAttribute("role", "tabpanel");
+    panel.setAttribute("aria-labelledby", tab.id);
+    panelRegistry.set(panel.id, { group, activate: () => select(index) });
     tab.addEventListener("click", () => select(index));
     tab.addEventListener("keydown", event => {
       const target = {
@@ -33,9 +38,40 @@ if (install) {
       select(target, true);
     });
   });
+
   select(0);
   list.hidden = false;
 }
+
+function activateHashTarget(hash, scroll = false) {
+  const id = hash.replace(/^#/, "");
+  const entry = panelRegistry.get(id);
+  if (!entry) return false;
+  entry.activate();
+  if (scroll) {
+    entry.group.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  return true;
+}
+
+if (location.hash) {
+  activateHashTarget(location.hash, false);
+}
+
+window.addEventListener("hashchange", () => {
+  activateHashTarget(location.hash, true);
+});
+
+document.addEventListener("click", event => {
+  const link = event.target.closest('a[href^="#"]');
+  if (!link) return;
+  const hash = link.getAttribute("href");
+  if (!hash || hash === "#") return;
+  if (activateHashTarget(hash, true)) {
+    event.preventDefault();
+    history.replaceState(null, "", hash);
+  }
+});
 
 if (navigator.clipboard) {
   const copyIcon = '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>';
