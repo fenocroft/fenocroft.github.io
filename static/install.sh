@@ -175,8 +175,8 @@ main() {
 
     printf '\n%s\n' 'FenoCroft installed successfully!' \
         'Next steps (as your regular user):' \
-        '  1. feno init' \
-        '  2. Configure your model endpoint, then run feno doctor' \
-        '  3. feno service install --enable'
+        '  - Browser UI (one step):  feno ui' \
+        '  - Headless / CLI setup:   feno setup' \
+        '  - Desktop app:            launch feno-desktop and click "Start local daemon"'
 }
 main "$@"
