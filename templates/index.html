@@ -2,57 +2,190 @@
 {% block content %}
 <section class="wrap hero">
   <div>
-    <p class="eyebrow">Self-hosted · Event-driven · Bring your own model</p>
+    <p class="eyebrow">Self-hosted · Event-driven · Web, desktop &amp; CLI</p>
     <h1>A quiet household sprite for your codebase.</h1>
     <div class="intro">{{ section.content | safe }}</div>
     <div class="actions">
       <a class="button primary" href="#install">Install FenoCroft</a>
+      <a class="button" href="#interface">Explore the UI</a>
       <a class="button" href="{{ get_url(path='@/docs/quickstart.md') }}">Quickstart</a>
     </div>
   </div>
   <figure class="croft-diagram">
-    <svg viewBox="0 0 420 440" role="img" aria-labelledby="croft-title croft-desc">
-      <title id="croft-title">The host daemon and its separate sandbox</title>
-      <desc id="croft-desc">The host fenod holds SQLite state, models, approvals, and MCP integrations. Unix sockets or MicroVM RPC connect it to a croft guest with a workspace, read-only skills, and no host credentials. The host enforces egress policy.</desc>
-      <path class="diagram-grid" d="M0 40H420M0 80H420M0 120H420M0 160H420M0 200H420M0 240H420M0 280H420M0 320H420M0 360H420M0 400H420M40 0V440M80 0V440M120 0V440M160 0V440M200 0V440M240 0V440M280 0V440M320 0V440M360 0V440M400 0V440"/>
-      <g class="diagram-host">
-        <rect class="diagram-box" x="30" y="25" width="360" height="145" rx="12"/>
-        <text class="diagram-label" x="54" y="54">01 / HOST</text>
-        <text class="diagram-name" x="54" y="87">fenod</text>
-        <text class="diagram-caption" x="54" y="114">SQLite WAL · policy gate · model APIs</text>
-        <text class="diagram-caption" x="54" y="140">MCP · routines · memory</text>
+    <svg viewBox="0 0 420 480" role="img" aria-labelledby="croft-title croft-desc">
+      <title id="croft-title">The control plane, host daemon, and isolated sandbox</title>
+      <desc id="croft-desc">The browser UI, native feno-desktop app, and CLI connect over local Unix sockets, SSH forwarding, or scoped HTTPS tokens to fenod on the host. fenod holds SQLite state, models, approvals, and MCP integrations, and connects over Unix sockets or MicroVM RPC to a feno-croft sandbox with workspace tools, read-only skills, and no host credentials.</desc>
+      <path class="diagram-grid" d="M0 40H420M0 80H420M0 120H420M0 160H420M0 200H420M0 240H420M0 280H420M0 320H420M0 360H420M0 400H420M0 440H420M40 0V480M80 0V480M120 0V480M160 0V480M200 0V480M240 0V480M280 0V480M320 0V480M360 0V480M400 0V480"/>
+      <g class="diagram-control">
+        <rect class="diagram-box" x="30" y="20" width="360" height="90" rx="12"/>
+        <text class="diagram-label" x="54" y="47">00 / CONTROL</text>
+        <text class="diagram-name diagram-name-sm" x="54" y="74">Web UI · feno-desktop · CLI</text>
+        <text class="diagram-caption" x="54" y="96">Local socket · SSH · scoped HTTPS</text>
       </g>
       <g class="diagram-link">
-        <path class="diagram-wire" d="M70 170V263 M64 255L70 263L76 255"/>
-        <text class="diagram-label" x="94" y="210">UNIX / MICROVM RPC</text>
-        <text class="diagram-caption" x="94" y="233">Host-enforced network policy</text>
+        <path class="diagram-wire" d="M70 110V157 M64 149L70 157L76 149"/>
+        <text class="diagram-label" x="94" y="139">SCOPED API &amp; LIVE SSE</text>
+      </g>
+      <g class="diagram-host">
+        <rect class="diagram-box" x="30" y="164" width="360" height="122" rx="12"/>
+        <text class="diagram-label" x="54" y="191">01 / HOST</text>
+        <text class="diagram-name" x="54" y="222">fenod</text>
+        <text class="diagram-caption" x="54" y="246">SQLite WAL · policy gate · model APIs</text>
+        <text class="diagram-caption" x="54" y="269">Embedded web UI · MCP · routines</text>
+      </g>
+      <g class="diagram-link">
+        <path class="diagram-wire" d="M70 286V339 M64 331L70 339L76 331"/>
+        <text class="diagram-label" x="94" y="309">UNIX / MICROVM RPC</text>
+        <text class="diagram-caption" x="94" y="329">Host-enforced network policy</text>
       </g>
       <g class="diagram-guest">
-        <rect class="diagram-box" x="30" y="270" width="360" height="145" rx="12"/>
-        <text class="diagram-label" x="54" y="299">02 / SANDBOX</text>
-        <text class="diagram-name" x="54" y="332">feno-croft</text>
-        <text class="diagram-caption" x="54" y="359">Workspace tools · read-only skill packs</text>
-        <text class="diagram-caption" x="54" y="385">No host credentials or state database</text>
+        <rect class="diagram-box" x="30" y="346" width="360" height="114" rx="12"/>
+        <text class="diagram-label" x="54" y="373">02 / SANDBOX</text>
+        <text class="diagram-name" x="54" y="404">feno-croft</text>
+        <text class="diagram-caption" x="54" y="427">Workspace tools · read-only skills</text>
+        <text class="diagram-caption" x="54" y="447">No host credentials or state DB</text>
       </g>
     </svg>
   </figure>
 </section>
 
-<section class="wrap install" id="install" data-install>
+<section class="wrap ui-showcase" id="interface" data-tabgroup>
+  <div class="section-head">
+    <p class="eyebrow">Web &amp; desktop UI</p>
+    <h2>One control plane for runs, approvals, and daemons.</h2>
+    <p class="section-lead">Open the web interface embedded in <code>fenod</code> with nothing extra to install, or run the native <code>feno-desktop</code> app to connect multiple workstations and homelab daemons in one window.</p>
+  </div>
+
+  <div class="tabs" aria-label="Interface views" hidden data-tabs>
+    <button type="button" id="tab-ui-routines" data-target="ui-routines">Routines &amp; playbooks</button>
+    <button type="button" id="tab-ui-skills" data-target="ui-skills">Skill studio</button>
+    <button type="button" id="tab-ui-console" data-target="ui-console">Agent console</button>
+  </div>
+
+  <div class="ui-stage">
+    <figure class="ui-panel" id="ui-routines" data-panel>
+      <div class="ui-frame">
+        <div class="ui-chrome" aria-hidden="true">
+          <span class="ui-chrome-label">homelab · Playbook &amp; Routine Studio</span>
+          <span class="ui-chrome-badge">Web UI &amp; Desktop</span>
+        </div>
+        <img src="{{ get_url(path='assets/docs/routines.webp') }}" width="1200" height="930" decoding="async" alt="FenoCroft Playbook and Routine Studio showing the Blueprint Gallery with event-driven playbooks, required plugins, recommended skills, and Configure and Instantiate actions">
+      </div>
+      <figcaption class="ui-caption">
+        <h3>Playbook &amp; Routine Studio</h3>
+        <p>Instantiate official blueprints from the gallery, inspect schedules and event predicates, dry-run rendered prompts, and pause, resume, or fire routines on demand.</p>
+      </figcaption>
+    </figure>
+
+    <figure class="ui-panel" id="ui-skills" data-panel>
+      <div class="ui-frame">
+        <div class="ui-chrome" aria-hidden="true">
+          <span class="ui-chrome-label">homelab · Skill Studio</span>
+          <span class="ui-chrome-badge">Web UI &amp; Desktop</span>
+        </div>
+        <img src="{{ get_url(path='assets/docs/skills.webp') }}" width="1200" height="930" decoding="async" alt="FenoCroft Skill Studio showing catalog search and filters, token budget estimates, required tools, and Install to User and Install to Repo actions">
+      </div>
+      <figcaption class="ui-caption">
+        <h3>Skill Studio &amp; Memory Explorer</h3>
+        <p>Browse and install signed skills per user or repository, check Stage-1 and Stage-2 token budgets, edit <code>SKILL.md</code> files with live validation, and review quarantined agent memory.</p>
+      </figcaption>
+    </figure>
+
+    <figure class="ui-panel" id="ui-console" data-panel>
+      <div class="ui-frame">
+        <div class="ui-chrome" aria-hidden="true">
+          <span class="ui-chrome-label">homelab · Agent Console</span>
+          <span class="ui-chrome-badge">Web UI &amp; Desktop</span>
+        </div>
+        <img src="{{ get_url(path='assets/docs/console.webp') }}" width="1200" height="930" decoding="async" alt="FenoCroft Agent Console showing session launch controls for agent, run mode, repository, branch, preloaded skills, and prompt">
+      </div>
+      <figcaption class="ui-caption">
+        <h3>Interactive Agent Console</h3>
+        <p>Start read-only investigations or mutating worktree sessions, preload specific skills, stream live step timelines and diffs, steer active runs, or pick up from recent sessions.</p>
+      </figcaption>
+    </figure>
+  </div>
+
+  <div class="ui-modes">
+    <article class="card">
+      <p class="eyebrow">Embedded web UI</p>
+      <h3>Built straight into <code>fenod</code></h3>
+      <p>Tagged Linux releases bundle the browser interface inside the daemon. Serve it on loopback (<code>127.0.0.1:9470</code>) or behind a trusted HTTPS reverse proxy and sign in with a scoped token.</p>
+      <ul class="meta-list">
+        <li>Role-based tokens: <code>viewer</code>, <code>operator</code>, <code>approver</code>, <code>admin</code></li>
+        <li>HttpOnly session cookies, CSRF protection, and live SSE streams</li>
+        <li>Works for single-daemon setups with zero client install</li>
+      </ul>
+    </article>
+    <article class="card">
+      <p class="eyebrow">Native desktop app</p>
+      <h3>Multi-daemon hub with <code>feno-desktop</code></h3>
+      <p>Switch between local workstations and remote homelab servers from one sidebar. Forward remote Unix sockets over SSH without opening a daemon TCP port, or connect over HTTPS.</p>
+      <ul class="meta-list">
+        <li>Unified approval inbox across all connected daemons</li>
+        <li>Keyboard triage (<code>j</code>/<code>k</code>, <code>a</code>, <code>d</code>) and <code>Ctrl+K</code> workspace switcher</li>
+        <li>OS credential store for HTTPS tokens and optional system tray</li>
+      </ul>
+    </article>
+  </div>
+
+  <div class="workspace-strip" aria-label="Included UI workspaces">
+    <article>
+      <h3>Approval inbox</h3>
+      <p>Inspect exact tool arguments, worktree diffs, and skill or routine proposals before authorizing an action.</p>
+    </article>
+    <article>
+      <h3>Activity &amp; diffs</h3>
+      <p>Browse the run ledger, follow live timelines, and review full worktree patches from one inspector.</p>
+    </article>
+    <article>
+      <h3>Plugins &amp; budgets</h3>
+      <p>Track context token budgets across system prompts, core memory, skills, and MCP schemas, and monitor plugin health.</p>
+    </article>
+    <article>
+      <h3>Secrets &amp; tokens</h3>
+      <p>Set or rotate write-only vault secrets and mint or revoke scoped access tokens per daemon.</p>
+    </article>
+  </div>
+
+  <div class="actions">
+    <a class="button primary" href="#desktop">Install desktop app</a>
+    <a class="button" href="{{ get_url(path='@/docs/user-interface.md') }}">Web &amp; desktop UI guide</a>
+    <a class="button" href="https://github.com/fenocroft/feno-ui/releases">Desktop releases ↗</a>
+  </div>
+</section>
+
+<section class="wrap features-section" aria-label="Core capabilities">
+  <div class="section-head">
+    <p class="eyebrow">Under the hood</p>
+    <h2>Built for local models, strict boundaries, and quiet automation.</h2>
+  </div>
+  <div class="features">
+    <article><p class="eyebrow">01 / Inference</p><h3>Bring your own endpoint</h3><p>Use a local GPU via vLLM, llama.cpp, or Ollama, or a compatible hosted API. Stable prompt prefixes and context budget estimates keep local runs predictable.</p></article>
+    <article><p class="eyebrow">02 / Isolation</p><h3>Four egress modes</h3><p>Choose no network, allowlist, public-only, or unrestricted egress. Run tools in native <code>bubblewrap</code>, rootless Podman, or KVM microVM crofts.</p></article>
+    <article><p class="eyebrow">03 / Control</p><h3>Approve from anywhere</h3><p>Review gated calls from the web UI, desktop unified inbox, <code>feno tui</code>, or MCP chat adapters for Slack, Discord, Matrix, Telegram, and WhatsApp.</p></article>
+    <article><p class="eyebrow">04 / Extensibility</p><h3>Skills, playbooks &amp; MCP</h3><p>Install signed <a href="{{ get_url(path='@/skills/_index.md') }}">skills</a>, <a href="{{ get_url(path='@/playbooks/_index.md') }}">playbooks</a>, and <a href="{{ get_url(path='@/plugins/_index.md') }}">MCP plugins</a>, or ask an agent to <a href="{{ get_url(path='@/authoring.md') }}">draft custom ones</a>.</p></article>
+  </div>
+</section>
+
+<section class="wrap install" id="install" data-install data-tabgroup>
   <p class="eyebrow">Get started on Linux · x86-64 and ARM64</p>
   <h2>Install FenoCroft</h2>
+  <p class="section-lead">Install <code>feno</code> on your workstation or server (includes the daemon, CLI, TUI, and embedded web UI). Add <code>feno-desktop</code> on any Linux desktop—even without a local daemon.</p>
   <div class="tabs" aria-label="Install method" hidden data-tabs>
     <button type="button" id="tab-script" data-target="script">Universal script</button>
     <button type="button" id="tab-debian" data-target="debian">Debian / Ubuntu</button>
     <button type="button" id="tab-fedora" data-target="fedora">Fedora / RHEL</button>
+    <button type="button" id="tab-desktop" data-target="desktop">Desktop app</button>
     <button type="button" id="tab-nix" data-target="nix">Nix / Arch</button>
     <button type="button" id="tab-rootless" data-target="rootless">Rootless tarball</button>
     <button type="button" id="tab-macos" data-target="macos">macOS</button>
   </div>
   <div class="install-panel" id="script" data-panel>
     <h3>Universal script</h3>
-    <p>Chooses APT or DNF on supported systems when privileges are available, otherwise installs the static bundle in your home directory.</p>
+    <p>Installs <code>feno</code> via APT or DNF on supported systems when privileges are available, otherwise installs the static bundle in your home directory. Tagged releases embed the web UI.</p>
     <pre><code>curl -fsSL https://fenocroft.dev/install.sh | sh</code></pre>
+    <p class="panel-note">On Debian, Ubuntu, or Fedora, once the repository is configured you can also add the native desktop client with <code>sudo apt-get install feno-desktop</code> or <code>sudo dnf install feno-desktop</code>.</p>
   </div>
   <div class="install-panel" id="debian" data-panel>
     <h3>Debian / Ubuntu</h3>
@@ -63,6 +196,8 @@ sudo install -m 0644 feno.gpg /usr/share/keyrings/feno-archive-keyring.gpg
 sudo install -m 0644 feno.sources /etc/apt/sources.list.d/feno.sources
 sudo apt-get update
 sudo apt-get install feno</code></pre>
+    <p class="panel-note">Optional native desktop client (same signed repository):</p>
+    <pre><code>sudo apt-get install feno-desktop</code></pre>
   </div>
   <div class="install-panel" id="fedora" data-panel>
     <h3>Fedora / RHEL</h3>
@@ -70,6 +205,15 @@ sudo apt-get install feno</code></pre>
     <pre><code>curl -fsSLo feno.repo https://fenocroft.dev/rpm/feno.repo
 sudo install -m 0644 feno.repo /etc/yum.repos.d/feno.repo
 sudo dnf install feno</code></pre>
+    <p class="panel-note">Optional native desktop client (same signed repository):</p>
+    <pre><code>sudo dnf install feno-desktop</code></pre>
+  </div>
+  <div class="install-panel" id="desktop" data-panel>
+    <h3>Desktop app (<code>feno-desktop</code>)</h3>
+    <p>Connect to local or remote daemons over Unix sockets, SSH, or HTTPS. You do not need to run <code>fenod</code> locally to manage remote servers. With the FenoCroft package repository configured, install on Debian / Ubuntu or Fedora:</p>
+    <pre><code>sudo apt-get install feno-desktop</code></pre>
+    <pre><code>sudo dnf install feno-desktop</code></pre>
+    <p class="panel-note">Standalone amd64 and arm64 Linux packages are published on <a href="https://github.com/fenocroft/feno-ui/releases">feno-ui releases</a>. Flatpak manifests and source build instructions live in <a href="https://github.com/fenocroft/feno-ui">fenocroft/feno-ui</a>. See the <a href="{{ get_url(path='@/docs/user-interface.md') }}">Web and desktop UI guide</a> for connection setup.</p>
   </div>
   <div class="install-panel" id="nix" data-panel>
     <h3>Nix / Arch</h3>
@@ -78,20 +222,13 @@ sudo dnf install feno</code></pre>
   </div>
   <div class="install-panel" id="rootless" data-panel>
     <h3>Rootless tarball</h3>
-    <p>Installs the static Linux binaries and shared assets without a package manager. Make sure <code>~/.local/bin</code> is on your <code>PATH</code>.</p>
+    <p>Installs the static Linux binaries (including the embedded web UI) and shared assets without a package manager. Make sure <code>~/.local/bin</code> is on your <code>PATH</code>.</p>
     <pre><code>curl -fsSL https://fenocroft.dev/install.sh | sh -s -- --method tarball --no-sudo</code></pre>
   </div>
   <div class="install-panel" id="macos" data-panel>
     <h3>macOS (planned distribution)</h3>
-    <p>The Apple Silicon compile checks and LaunchAgent support are in place. Follow the <a href="https://github.com/fenocroft/feno-agent/releases">release notes</a> for signed macOS binaries. The installer currently ships Linux binaries.</p>
+    <p>Apple Silicon compile checks and LaunchAgent support are in place across the daemon and desktop client. Follow the <a href="https://github.com/fenocroft/feno-agent/releases">agent</a> and <a href="https://github.com/fenocroft/feno-ui/releases">UI</a> release notes for signed macOS binaries. The installer currently ships Linux binaries.</p>
   </div>
-  <p class="next">After installing, run <code>feno init</code> as your regular user. Configure your model endpoint, then run <code>feno doctor</code> and <code>feno service install --enable</code>.</p>
-</section>
-
-<section class="wrap features" aria-label="Features">
-  <article><p class="eyebrow">01 / Inference</p><h3>Bring your own endpoint</h3><p>Use a local GPU via vLLM, llama.cpp, or Ollama, or a compatible hosted API. Stable prompt prefixes make cache reuse practical.</p></article>
-  <article><p class="eyebrow">02 / Isolation</p><h3>Four egress modes</h3><p>Choose no network, allowlist, public-only, or unrestricted egress. Run tools in native, rootless Podman, or KVM crofts.</p></article>
-  <article><p class="eyebrow">03 / Control</p><h3>Approve from chat</h3><p>Review tool calls and steer runs through MCP chat adapters for Slack, Discord, WhatsApp, and other platforms.</p></article>
-  <article><p class="eyebrow">04 / Automation</p><h3>Playbooks and skills</h3><p>Route timers and events into playbooks. Load <code>SKILL.md</code> instructions on demand and review quarantined memory before it becomes trusted.</p></article>
+  <p class="next">After installing <code>feno</code>, run <code>feno init</code> as your regular user, configure your model endpoint, then run <code>feno doctor</code> and <code>feno service install --enable</code>. Ready for the interface? Follow the <a href="{{ get_url(path='@/docs/user-interface.md') }}">Web and desktop UI guide</a> to sign in via browser or connect <code>feno-desktop</code>.</p>
 </section>
 {% endblock content %}

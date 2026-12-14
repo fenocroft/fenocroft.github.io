@@ -1,6 +1,6 @@
 base_url = "https://fenocroft.dev"
 title = "FenoCroft"
-description = "A self-hosted, always-on agent daemon with isolated croft sandboxes."
+description = "A self-hosted, always-on agent daemon with isolated croft sandboxes, embedded web UI, and native desktop app."
 default_language = "en"
 build_search_index = true
 taxonomies = [{ name = "topics" }]
